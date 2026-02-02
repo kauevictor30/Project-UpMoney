@@ -1,20 +1,33 @@
+import React from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import './global.css';
+
+import Header from './components/Header';
+import WeekList from './components/WeekList';
+import { useSavings } from './hooks/useSavings';
 
 export default function App() {
+  const { weeks, toggleWeek, totalSaved, progress, isLoading } = useSavings();
+
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator size="large" color="#10B981" />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <SafeAreaView className="flex-1 bg-background" edges={['top', 'left', 'right']}>
+        <StatusBar style="light" />
+        <Header totalSaved={totalSaved} progress={progress} />
+        <View className="flex-1 bg-background">
+          <WeekList weeks={weeks} onToggle={toggleWeek} />
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
